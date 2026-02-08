@@ -1,0 +1,41 @@
+---
+# Automated Reporting Role
+- name: Install Python dependencies for reporting
+  apt:
+    name:
+      - python3-pip
+      - python3-venv
+    state: present
+
+- name: Install reportlab and requests
+  pip:
+    name:
+      - reportlab
+      - requests
+    state: present
+
+- name: Create reports directory
+  file:
+    path: /opt/soc-reports
+    state: directory
+    mode: '0755'
+
+- name: Deploy report generation script
+  copy:
+    src: generate_report.py
+    dest: /opt/soc-reports/generate_report.py
+    mode: '0755'
+
+- name: Deploy report configuration
+  template:
+    src: report_config.j2
+    dest: /opt/soc-reports/config.json
+    mode: '0644'
+
+- name: Schedule weekly report generation
+  cron:
+    name: "SOC Weekly Report"
+    weekday: "0"
+    hour: "8"
+    minute: "0"
+    job: "/usr/bin/python3 /opt/soc-reports/generate_report.py"

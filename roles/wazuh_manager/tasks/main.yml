@@ -1,0 +1,30 @@
+---
+# Wazuh Manager Installation Role
+- name: Download Wazuh install script
+  get_url:
+    url: https://packages.wazuh.com/4.7/wazuh-install.sh
+    dest: /tmp/wazuh-install.sh
+    mode: '0755'
+
+- name: Run Wazuh all-in-one installation
+  command: bash /tmp/wazuh-install.sh -a
+  args:
+    creates: /var/ossec/bin/wazuh-control
+  register: wazuh_install
+  changed_when: wazuh_install.rc == 0
+
+- name: Extract Wazuh admin password
+  command: tar -xvf /tmp/wazuh-install-files.tar wazuh-install-files/wazuh-passwords.txt -O
+  register: wazuh_passwords
+  changed_when: false
+  ignore_errors: yes
+
+- name: Display Wazuh credentials
+  debug:
+    msg: "{{ wazuh_passwords.stdout_lines | default(['Check /tmp/wazuh-install-files.tar for passwords']) }}"
+
+- name: Ensure Wazuh Manager is running
+  systemd:
+    name: wazuh-manager
+    state: started
+    enabled: yes

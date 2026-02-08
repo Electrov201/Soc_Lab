@@ -1,0 +1,23 @@
+---
+# Endpoint Containers Role - Spins up Docker containers with Wazuh agents
+- name: Build Wazuh Agent Docker image
+  docker_image:
+    name: wazuh-agent-endpoint
+    build:
+      path: "{{ role_path }}/files"
+    source: build
+    state: present
+
+- name: Create endpoint containers
+  docker_container:
+    name: "endpoint-{{ item }}"
+    image: wazuh-agent-endpoint
+    state: started
+    restart_policy: unless-stopped
+    env:
+      WAZUH_MANAGER: "{{ wazuh_manager_ip }}"
+  loop: "{{ range(1, num_endpoint_containers | int + 1) | list }}"
+
+- name: Display container status
+  debug:
+    msg: "Created {{ num_endpoint_containers }} endpoint containers with Wazuh agents."

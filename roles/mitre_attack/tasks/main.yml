@@ -1,0 +1,25 @@
+---
+# MITRE ATT&CK Custom Rules Role
+- name: Create custom rules directory
+  file:
+    path: /var/ossec/etc/rules/custom
+    state: directory
+    mode: '0750'
+    owner: wazuh
+    group: wazuh
+
+- name: Deploy custom ATT&CK-mapped rules
+  copy:
+    src: attack_rules.xml
+    dest: /var/ossec/etc/rules/custom/attack_rules.xml
+    owner: wazuh
+    group: wazuh
+    mode: '0640'
+  notify: Restart Wazuh Manager
+
+- name: Ensure custom rules are included
+  lineinfile:
+    path: /var/ossec/etc/ossec.conf
+    insertafter: '<rules>'
+    line: '    <include>custom/attack_rules.xml</include>'
+  notify: Restart Wazuh Manager

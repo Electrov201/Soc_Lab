@@ -1,0 +1,25 @@
+---
+# SOC Home Lab - Main Playbook
+# Deploys Wazuh Manager, Grafana, Docker, and Endpoint Containers
+
+- name: Deploy SOC Infrastructure
+  hosts: soc_manager
+  become: true
+  roles:
+    - docker
+    - wazuh_manager
+    - mitre_attack
+    - grafana
+    - endpoint_containers
+    - reporting
+
+  post_tasks:
+    - name: Display Access Information
+      debug:
+        msg:
+          - "======================================"
+          - "SOC Lab Deployment Complete!"
+          - "======================================"
+          - "Wazuh Dashboard: https://{{ ansible_host }}"
+          - "Grafana Dashboard: http://{{ ansible_host }}:{{ grafana_port }}"
+          - "======================================"

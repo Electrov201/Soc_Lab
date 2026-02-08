@@ -1,0 +1,73 @@
+<!--
+  Custom MITRE ATT&CK Detection Rules
+  Each rule is tagged with its ATT&CK technique ID for mapping.
+-->
+
+<group name="custom_attack_rules,">
+
+  <!-- T1110.001 - Brute Force: Password Guessing -->
+  <rule id="100001" level="10">
+    <if_sid>5710</if_sid>
+    <match>Failed password</match>
+    <description>SSH Brute Force Attempt Detected</description>
+    <mitre>
+      <id>T1110.001</id>
+    </mitre>
+    <group>authentication_failure,brute_force,</group>
+  </rule>
+
+  <!-- T1059.004 - Command and Scripting Interpreter: Unix Shell -->
+  <rule id="100002" level="8">
+    <if_sid>530</if_sid>
+    <match>/bin/bash|/bin/sh</match>
+    <description>Shell Command Execution Detected</description>
+    <mitre>
+      <id>T1059.004</id>
+    </mitre>
+    <group>command_execution,</group>
+  </rule>
+
+  <!-- T1046 - Network Service Discovery (Port Scan) -->
+  <rule id="100003" level="10">
+    <if_sid>5706</if_sid>
+    <description>Potential Port Scan Detected</description>
+    <mitre>
+      <id>T1046</id>
+    </mitre>
+    <group>reconnaissance,</group>
+  </rule>
+
+  <!-- T1070.004 - Indicator Removal: File Deletion -->
+  <rule id="100004" level="7">
+    <if_sid>550</if_sid>
+    <match>deleted</match>
+    <description>File Deletion Detected (Possible Evidence Removal)</description>
+    <mitre>
+      <id>T1070.004</id>
+    </mitre>
+    <group>defense_evasion,</group>
+  </rule>
+
+  <!-- T1078 - Valid Accounts (Unusual Login Time) -->
+  <rule id="100005" level="6">
+    <if_sid>5501</if_sid>
+    <time>23:00 - 05:00</time>
+    <description>Login Outside Business Hours</description>
+    <mitre>
+      <id>T1078</id>
+    </mitre>
+    <group>suspicious_login,</group>
+  </rule>
+
+  <!-- T1053.003 - Scheduled Task/Cron -->
+  <rule id="100006" level="5">
+    <decoded_as>syslog</decoded_as>
+    <match>crontab|cron</match>
+    <description>Cron Job Modified or Executed</description>
+    <mitre>
+      <id>T1053.003</id>
+    </mitre>
+    <group>persistence,</group>
+  </rule>
+
+</group>
