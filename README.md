@@ -49,6 +49,3 @@ ansible-playbook site.yml
 
 ## Reports
 Weekly PDF reports are auto-generated and saved to `/opt/soc-reports/`.
-
-## License
-MIT
